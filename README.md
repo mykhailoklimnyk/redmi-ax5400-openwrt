@@ -115,6 +115,15 @@ Nothing updates by itself. For a daily check that only writes to the system log,
 Do not upgrade single packages on the router and do not install `kmod-*` packages from the
 official feeds: the images have their own kernel. Updates are whole images.
 
+The image lists the official snapshot feeds, so LuCI shows their newer builds of the kernel,
+hostapd, the Wi-Fi firmware and other parts as "updates". Installing those would break the
+router. To make that hard to do by accident, on the first boot after a flash every package of
+the image is pinned to its installed version in `/etc/apk/world`
+([95-ax5400-pin-packages](files/etc/uci-defaults/95-ax5400-pin-packages)): `apk upgrade` and
+the upgrade button in LuCI then change nothing, and `apk add <new package>` still works. LuCI
+keeps listing the updates; the list is harmless. `apk add -u <name>` on a pinned package still
+overrides its pin, so do not use it.
+
 ## First installation from the stock firmware
 
 Short form; the details and the traps are in the linked projects.

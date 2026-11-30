@@ -1,0 +1,32 @@
+#!/bin/sh
+# Pin every package the image was built with to its installed version.
+#
+# The image lists the official OpenWrt snapshot feeds so that extra packages can
+# be added with `apk add <name>`. The same feeds also carry newer builds of the
+# kernel, hostapd, the Wi-Fi firmware and other parts this image builds in its
+# own way (NSS offload); `apk upgrade` or the "Updates" tab in LuCI would replace
+# them and break the router. With the pins `apk upgrade` changes nothing, while
+# `apk add <new package>` still works. The image as a whole is updated with
+# ax5400-ota.
+#
+# Runs once on the first boot after every flash: /etc/apk/world comes from the
+# new image then, so the pins always match what is installed.
+
+W="${APK_ROOT:-}/etc/apk/world"
+[ -s "$W" ] || exit 0
+
+T="$(mktemp)" || exit 0
+while read -r w; do
+	[ -n "$w" ] || continue
+	n="${w%%[=<>~]*}"
+	v="$(apk ${APK_ROOT:+--root "$APK_ROOT"} info -e -v "$n" 2>/dev/null | head -n 1)"
+	v="${v#"$n"-}"
+	if [ -n "$v" ]; then echo "$n=$v"; else echo "$w"; fi
+done < "$W" > "$T"
+
+# never leave a shorter or empty list behind
+if [ "$(wc -l < "$T")" -eq "$(grep -c . "$W")" ]; then
+	cat "$T" > "$W"
+fi
+rm -f "$T"
+exit 0
