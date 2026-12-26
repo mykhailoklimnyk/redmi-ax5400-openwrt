@@ -16,10 +16,12 @@ Two problems make the plain OpenWrt snapshot unsafe or slow on this model:
 
 1. **Two different NAND chips are sold under the same model.** Units with a 128-byte-OOB chip
    need 8-bit ECC, units with a 64-byte-OOB chip (for example ESMT F50D1G41LB) need 4-bit.
-   OpenWrt hardcodes 8-bit, so a 64-byte unit boot-loops after an apparently successful
+   OpenWrt hardcoded 8-bit, so a 64-byte unit boot-looped after an apparently successful
    `sysupgrade` ([openwrt#26663](https://github.com/openwrt/openwrt/issues/26663)).
-   Images here carry the fix from [openwrt PR #24763](https://github.com/openwrt/openwrt/pull/24763):
-   the kernel picks the ECC from the chip's OOB size, so one image fits both chips.
+   The fix is [openwrt PR #24763](https://github.com/openwrt/openwrt/pull/24763): the kernel
+   picks the ECC from the chip's OOB size, so one image fits both chips. It was merged into
+   OpenWrt `main` on 2026-12-09; snapshots built before that day do not have it. Images here
+   have carried it from the start.
 2. **The WAN port and gigabit speed.** In plain OpenWrt the WAN port does not pass traffic
    ([openwrt#26157](https://github.com/openwrt/openwrt/issues/26157)) and routing tops out around
    500 Mbit/s. The NSS image uses Qualcomm's network accelerator and reaches gigabit.
@@ -29,7 +31,7 @@ Two problems make the plain OpenWrt snapshot unsafe or slow on this model:
 | | `nss` | `official` |
 | --- | --- | --- |
 | Base | [Yongzhaooo/redmi-ax5400-nss](https://github.com/Yongzhaooo/redmi-ax5400-nss) at a pinned, reviewed commit | current [openwrt/openwrt](https://github.com/openwrt/openwrt) `main` |
-| Changes on top | ECC by OOB size (PR #24763) | ECC by OOB size (PR #24763), WAN port fix ([PR #26511](https://github.com/openwrt/openwrt/pull/26511)) |
+| Changes on top | ECC by OOB size (PR #24763) | WAN port fix ([PR #26511](https://github.com/openwrt/openwrt/pull/26511)); ECC by OOB size is in `main` itself since 2026-12-09 |
 | Speed | gigabit wired, Wi-Fi acceleration available | about half a gigabit |
 | Closed-source parts | Qualcomm NSS firmware | none beyond what OpenWrt ships |
 | Ports | WAN `eth0.2`, LAN `eth1.1` | standard OpenWrt DSA ports |
@@ -164,7 +166,7 @@ content of `secret.key` as the repository secret `USIGN_SECRET_KEY`.
 - [Yongzhaooo/redmi-ax5400-nss](https://github.com/Yongzhaooo/redmi-ax5400-nss) and its base
   [kuncy7/openwrt-nss-edma](https://github.com/kuncy7/openwrt-nss-edma), NSS packages from
   [qosmio](https://github.com/qosmio/nss-packages).
-- The authors of openwrt PR #24763 and PR #26511, whose patches are carried in [patches/](patches/).
+- The authors of openwrt PR #24763 (merged) and PR #26511, whose patches are carried in [patches/](patches/).
 - [843901020/RedMi-AX5400-openwrt-esmt](https://github.com/843901020/RedMi-AX5400-openwrt-esmt)
   for the write-up of the two NAND variants.
 - [jerrykuku/luci-theme-argon](https://github.com/jerrykuku/luci-theme-argon) (Apache-2.0).
