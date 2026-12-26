@@ -3,7 +3,7 @@ name: Watch upstream
 on:
   workflow_dispatch:
   schedule:
-    - cron: "41 5 * * 1" # every Monday
+    - cron: "41 1 * * 6" # every Saturday, so that a candidate is ready for the weekend
 
 permissions:
   contents: write
